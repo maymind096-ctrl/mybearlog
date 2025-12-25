@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset='utf-8' />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>บันทึกงานหมีน้อย v7.2 - High Contrast Fix</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;700&display=swap" rel="stylesheet">
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+    <style>
+        :root { 
+            --bear-brown: #8d6e63; 
+            --bear-light: #fdf5e6; 
+            --bear-dark: #3e2723; 
+            --border-dark: #2d1b15; 
+        }
+        
+        body { 
+            font-family: 'Kanit', sans-serif; 
+            background-color: var(--bear-light); 
+            margin: 0; padding: 10px;
+            background-image: url('https://www.transparenttextures.com/patterns/paws.png'); 
+        }
+        
+        .container { 
+            max-width: 600px; margin: 0 auto; background: #fff; padding: 15px; 
+            border-radius: 30px; border: 4px solid var(--border-dark);
+            box-shadow: 8px 8px 0px var(--bear-brown);
+        }
+
+        .header { 
+            text-align: center; font-weight: 700; font-size: 1.6rem; 
+            margin-bottom: 20px; color: var(--bear-dark); 
+            display: flex; align-items: center; justify-content: center; gap: 10px; 
+        }
+
+        .summary-container { 
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; 
+        }
+        .sum-box { 
+            background: #fff; border: 3px solid var(--border-dark); 
+            padding: 12px; border-radius: 40px 40px 30px 30px; 
+            text-align: center; box-shadow: 0 5px 0px rgba(0,0,0,0.1);
+        }
+        .sum-box span { font-size: 0.9rem; color: var(--bear-brown); display: block; font-weight: 600; }
+        .sum-box b { font-size: 1.3rem; color: var(--bear-dark); font-weight: 700; }
+        
+        .total-box { 
+            grid-column: span 2; background: #3c4a52; color: #fff; 
+            border: 3px solid var(--border-dark); padding: 15px; border-radius: 20px;
+        }
+        .total-box b { color: #f1c40f; font-size: 1.8rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.8); }
+        .total-box span { color: #ffffff; display: block; font-size: 0.85rem; font-weight: 600; }
+
+        .fc { --fc-border-color: var(--border-dark) !important; margin-top: 10px; border-radius: 15px; overflow: hidden; }
+        .fc-theme-standard td, .fc-theme-standard th { border: 2px solid var(--border-dark) !important; }
+        .fc-col-header-cell { background: #efebe9; padding: 10px 0 !important; }
+        .fc-col-header-cell-cushion { color: var(--bear-dark) !important; font-weight: 700; font-size: 1rem; text-decoration: none !important; }
+        
+        .fc-daygrid-day-number { 
+            font-weight: 700 !important; 
+            color: #1a0f0d !important; 
+            padding: 8px !important; 
+            font-size: 1.1rem !important;
+            text-decoration: none !important;
+        }
+        
+        /* ปรับสีตัวหนังสือในแถบกิจกรรมปฏิทินให้เป็นสีดำ */
+        .fc-event-title { 
+            font-weight: 700 !important; 
+            font-size: 0.9rem !important; 
+            color: #000000 !important; 
+        }
+
+        .btn { 
+            width: 100%; padding: 12px; border: 3px solid var(--border-dark); border-radius: 15px; 
+            font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Kanit'; font-size: 0.95rem;
+            color: #000000 !important; /* บังคับให้เป็นสีดำเข้มทุกปุ่ม */
+        }
+        .btn:active { transform: translateY(3px); }
+        .btn-danger { background: #e57373; color: #fff !important; margin-top: 20px; border-color: #b71c1c; }
+
+        #menuModal { display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+        .modal-content { background: white; width: 85%; max-width: 400px; padding: 25px; border-radius: 35px; border: 4px solid var(--border-dark); max-height: 90vh; overflow-y: auto; }
+        .grid-shifts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 15px 0; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+        p.label { font-weight: 700; margin: 15px 0 8px; color: var(--bear-dark); font-size: 1.1rem; border-bottom: 2px solid #eee; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <img src="https://cdn-icons-png.flaticon.com/512/3069/3069172.png" alt="bear" width="45">
+        บันทึกงานหมีน้อย v7.2
+    </div>
+
+    <div class="summary-container">
+        <div class="sum-box"><span>☁️ ฐานเงินเดือนสุทธิ</span><b id="monthWage">11,500.00</b></div>
+        <div class="sum-box"><span>✨ ค่ากะสะสม</span><b id="monthShiftFee">0.00</b></div>
+        <div class="sum-box" style="grid-column: span 2;"><span>⏰ เงิน OT รวม</span><b id="monthOT">0.00</b></div>
+        <div class="sum-box total-box">
+            <span>รายได้รวมเดือนนี้ (ยังไม่หักประกันสังคม)</span><b id="monthTotal">0.00</b>
+        </div>
+    </div>
+
+    <div id='calendar'></div>
+
+    <button class="btn btn-danger" onclick="clearAllData()">🗑️ ล้างข้อมูลทั้งหมด</button>
+</div>
+
+<div id="menuModal">
+    <div class="modal-content">
+        <h3 id="selectedDateText" style="text-align:center; color: var(--bear-dark); margin-top: 0; font-weight: 700;"></h3>
+        <button class="btn" style="background: #ffecb3;" onclick="toggleSpecial()">⭐ วันหยุดนักขัตฤกษ์ (OT 2 แรง)</button>
+
+        <p class="label">🏢 ลงงาน (บวกค่ากะ):</p>
+        <div class="grid-shifts">
+            <button class="btn" style="background:#00d2ff;" onclick="setShift('เช้า', '#00d2ff', 50, 0)">☀️ เช้า 05-14 (50.-)</button>
+            <button class="btn" style="background:#ff85a2;" onclick="setShift('บ่าย', '#ff85a2', 50, 0)">🌸 บ่าย 14-23 (50.-)</button>
+            <button class="btn" style="background:#4db6ac;" onclick="setShift('เย็น', '#4db6ac', 50, 0)">🌿 เย็น 17-02 (50.-)</button>
+            <button class="btn" style="background:#673ab7;" onclick="setShift('ดึก', '#673ab7', 100, 0)">🌙 ดึก 20-05 (100.-)</button>
+        </div>
+
+        <p class="label">😴 วันหยุด / วันลา:</p>
+        <div class="grid-shifts">
+            <button class="btn" style="background:#ffb300;" onclick="setShift('Off 🏠', '#ffb300', 0, 0)">🏠 หยุดสัปดาห์</button>
+            <button class="btn" style="background:#81c784;" onclick="setShift('ลา(ได้เงิน)', '#81c784', 0, 0)">✅ ลา(ได้เงิน)</button>
+            <button class="btn" style="background:#e57373; grid-column: span 2;" onclick="setShift('ลา(หักเงิน)', '#e57373', 0, 383.33)">❌ ลา(หักเงิน 383.-)</button>
+        </div>
+
+        <p class="label">➕ ชั่วโมง OT:</p>
+        <div class="grid-4">
+            <button class="btn" style="background:#eee;" onclick="quickOT(1)">1</button>
+            <button class="btn" style="background:#eee;" onclick="quickOT(2)">2</button>
+            <button class="btn" style="background:#eee;" onclick="quickOT(3)">3</button>
+            <button class="btn" style="background:#bdbdbd;" onclick="addOT()">...</button>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button class="btn" style="background:#f2f2f2; flex:1;" onclick="clearDay()">ล้างวันเดียว</button>
+            <button class="btn" style="background:var(--bear-dark); color:white !important; border:none; flex:1;" onclick="closeMenu()">ตกลง</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let selectedDate = null;
+    let savedData = JSON.parse(localStorage.getItem('bear_v7_data')) || {};
+    const BASE_SALARY = 11500;
+    const OT_1_5 = 71.88; 
+    const OT_2_0 = 95.83;
+    let calendar;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
+            initialView: 'dayGridMonth', locale: 'th',
+            headerToolbar: { left: 'prev', center: 'title', right: 'next' },
+            height: 'auto',
+            events: function(info, successCallback) {
+                let evs = [];
+                for (let d in savedData) {
+                    let item = savedData[d];
+                    if(item.isHoliday) { evs.push({ start: d, display: 'background', color: '#ffd777' }); evs.push({ title: "🚩 พิเศษ", start: d, color: '#e74c3c' }); }
+                    if(item.shift) { evs.push({ title: "🐻 " + item.shift, start: d, color: item.color }); }
+                    if(item.ot) { evs.push({ title: "➕ OT " + item.ot, start: d, color: '#27ae60' }); }
+                }
+                successCallback(evs);
+            },
+            dateClick: function(info) {
+                selectedDate = info.dateStr;
+                document.getElementById('selectedDateText').innerText = selectedDate;
+                document.getElementById('menuModal').style.display = 'flex';
+            },
+            datesSet: () => updateSummary()
+        });
+
+        window.setShift = (n, c, s, d) => {
+            if(!savedData[selectedDate]) savedData[selectedDate] = {};
+            savedData[selectedDate].shift = n; savedData[selectedDate].color = c;
+            savedData[selectedDate].fee = s; savedData[selectedDate].deduct = d;
+            save();
+        };
+
+        window.quickOT = (h) => { if(!savedData[selectedDate]) savedData[selectedDate] = {}; savedData[selectedDate].ot = parseFloat(h); save(); };
+        window.addOT = () => { let h = prompt("ระบุชั่วโมง:"); if(h) quickOT(h); };
+        window.toggleSpecial = () => { if(!savedData[selectedDate]) savedData[selectedDate] = {}; savedData[selectedDate].isHoliday = !savedData[selectedDate].isHoliday; save(); };
+        window.clearDay = () => { delete savedData[selectedDate]; save(); };
+        window.closeMenu = () => { document.getElementById('menuModal').style.display = 'none'; };
+        
+        window.clearAllData = () => {
+            if(confirm("ล้างข้อมูลทั้งหมดจริงหรือไม่?")) {
+                savedData = {}; localStorage.removeItem('bear_v7_data');
+                calendar.refetchEvents(); updateSummary();
+            }
+        };
+
+        function save() {
+            localStorage.setItem('bear_v7_data', JSON.stringify(savedData));
+            calendar.refetchEvents(); updateSummary(); closeMenu();
+        }
+
+        function updateSummary() {
+            let current = calendar.getDate();
+            let m = current.getMonth(), y = current.getFullYear();
+            let totalShift = 0, totalOT = 0, totalDeduct = 0;
+            for (let d in savedData) {
+                let dateObj = new Date(d);
+                if (dateObj.getMonth() === m && dateObj.getFullYear() === y) {
+                    let item = savedData[d];
+                    totalShift += (item.fee || 0); totalDeduct += (item.deduct || 0);
+                    if(item.ot) {
+                        let rate = item.isHoliday ? OT_2_0 : OT_1_5;
+                        totalOT += item.ot * rate;
+                    }
+                }
+            }
+            let finalSalary = BASE_SALARY - totalDeduct;
+            document.getElementById('monthWage').innerText = finalSalary.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('monthShiftFee').innerText = totalShift.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('monthOT').innerText = totalOT.toLocaleString(undefined, {minimumFractionDigits: 2});
+            document.getElementById('monthTotal').innerText = (finalSalary + totalShift + totalOT).toLocaleString(undefined, {minimumFractionDigits: 2});
+        }
+        calendar.render();
+    });
+</script>
+</body>
+</html>
